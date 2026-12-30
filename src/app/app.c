@@ -2010,14 +2010,35 @@ static void menu_change(int i, int dir)
 	case M_AB:
 		side_switch();
 		return;
+	
 	case M_DW: {
-		unsigned m = (watch_mode() + 3u + (unsigned)(dir ? dir : 1)) % 3u;
+	    unsigned m = watch_mode();
+	/*
 		gStock.raw[SET_DUAL_WATCH] = m == 2u;
-		s_one = m == 0u;
-		mode_save();
-		s_redraw = true;
-		break;
+	    s_one = m == 0u;
+	    mode_save();
+	    s_redraw = true;
+	    break;
 	}
+	*/
+		
+	    /* Zyk - Disable SINGLE WATCH when DUAL VFO is enabled */
+		/*------------------------------------------------------*/
+	    if (m == 0u) {
+	        /* SINGLE VFO -> DUAL WATCH */
+	        gStock.raw[SET_DUAL_WATCH] = 1u;
+	        s_one = false;
+	    } else {
+	        /* DUAL WATCH -> SINGLE VFO */
+	        gStock.raw[SET_DUAL_WATCH] = 0u;
+	        s_one = true;
+	    }
+		/*------------------------------------------------------*/
+	    mode_save();
+	    s_redraw = true;
+	    break;
+	}
+
 	case M_TSCANSAVE:
 		gStock.raw[0x2B] = (uint8_t)((tsave_index() + 3 + dir) % 3);
 		break;
